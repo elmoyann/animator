@@ -1,0 +1,1278 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #eef1f6;
+  color: #2c3340;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #d5dbe6;
+  background: #f7f8fb;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #3a4556;
+  border: 1px solid #c8d0dc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #e8edf5; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border-bottom: 1px solid #d5dbe6;
+}
+.code-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.code-title {
+  color: #1f2937;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.drawing-select {
+  max-width: 180px;
+  padding: 4px 8px;
+  border: 1px solid #c8d0dc;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #2c3340;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+.drawing-select:hover,
+.drawing-select:focus {
+  border-color: #8aa4c8;
+  outline: none;
+}
+
+/* Compact OK / Error chip (editor header and canvas corner). */
+.status-chip,
+.canvas-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+.status-chip::before,
+.canvas-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status-ok {
+  color: #1f7a4d;
+  background: #e6f6ec;
+  border-color: #9ed4b4;
+}
+.status-error {
+  color: #b4233a;
+  background: #fdecee;
+  border-color: #f0b4bc;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #ffffff;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #d5dbe6;
+  border-radius: 4px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #5b6575;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #1f2937; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #d5dbe6;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #6b7c93;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #0b6bcb;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6b7280; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f5f9;
+  container-type: size;
+}
+
+/* Parse/eval errors overlaid on the animation area. */
+.output {
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2c3340;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 96px;
+  z-index: 5;
+  max-height: 40%;
+  padding: 12px 14px;
+  border: 1px solid #f0b4bc;
+  border-radius: 6px;
+  background: rgba(255, 245, 246, 0.96);
+  color: #b4233a;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .error-banner { padding-top: 48px; }
+
+.canvas-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.draw-time {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #4b5563;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #d5dbe6;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* ── Control panel (bottom of canvas area) ──────────────────────────────── */
+
+.control-panel {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 20px;
+  padding: 12px 14px;
+  border: 1px solid #d5dbe6;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 18px rgba(30, 40, 60, 0.08);
+}
+
+.slider-row {
+  flex: 1 1 160px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.slider-value {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #3b6ea5;
+  cursor: pointer;
+}
+
+.bg-control {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bg-control input[type="color"] {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #c8d0dc;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.playback-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.playback-btn {
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.playback-btns .icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── Carpet Studio extension ─────────────────────────────────────────────── */
+
+.app {
+  flex-direction: column;
+}
+
+/* Shared homepage-matching theme for Carpet Studio pages */
+.app.carpet-theme {
+  background: #1a2744;
+  color: #f7efe4;
+}
+
+.app.carpet-theme::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 80%, rgba(180, 68, 56, 0.32), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(157, 171, 138, 0.24), transparent 50%),
+    linear-gradient(155deg, #1a2744 0%, #2c3e50 42%, #3d2314 100%);
+}
+
+.app.carpet-theme::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  background-image:
+    linear-gradient(#f2e9d8 1px, transparent 1px),
+    linear-gradient(90deg, #f2e9d8 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.app.carpet-theme > * {
+  position: relative;
+  z-index: 1;
+}
+
+.carpet-nav {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fff8f1;
+  border-bottom: 1px solid #e2d6c8;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.app.carpet-theme .carpet-nav {
+  background: rgba(255, 252, 247, 0.08);
+  border-bottom: 1px solid rgba(242, 233, 216, 0.18);
+  backdrop-filter: blur(8px);
+}
+
+.carpet-nav-btn {
+  border: 1px solid #d4c4b0;
+  background: #ffffff;
+  color: #3a2f28;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.app.carpet-theme .carpet-nav-btn {
+  background: rgba(255, 252, 247, 0.94);
+  border-color: rgba(242, 233, 216, 0.45);
+  color: #1a2744;
+  font-weight: 600;
+}
+
+.app.carpet-theme .carpet-nav-btn:hover {
+  border-color: #f2e9d8;
+}
+
+.carpet-nav-btn.active,
+.toggle-on {
+  background: #1a2744;
+  color: #f7efe4;
+  border-color: #1a2744;
+}
+
+.app.carpet-theme .carpet-nav-btn.active {
+  background: #1a2744;
+  color: #f7efe4;
+  border-color: #f2e9d8;
+}
+
+.studio-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.app.studio-hidden .studio-shell {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Carpet Studio: hide the Gleam editor UI; keep it mounted for Gradescope. */
+.app.rug-mode .code-col,
+.app.rug-mode .reveal-code {
+  display: none !important;
+}
+
+.app.rug-mode .studio-shell {
+  width: 100%;
+}
+
+.app.rug-mode .canvas-area {
+  width: 100%;
+  flex: 1;
+}
+
+.classic-nav {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-brand {
+  font-weight: 700;
+  color: #1a2744;
+  font-size: 14px;
+}
+
+.carpet-entry-btn {
+  background: #1a2744;
+  color: #f7efe4;
+  border-color: #1a2744;
+  font-weight: 600;
+}
+
+.overlay-screen {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+  padding: 16px;
+}
+
+.home-screen {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #1a2744;
+}
+
+.home-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 80%, rgba(180, 68, 56, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(157, 171, 138, 0.28), transparent 50%),
+    linear-gradient(155deg, #1a2744 0%, #2c3e50 42%, #3d2314 100%);
+  z-index: 0;
+}
+
+.home-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image:
+    linear-gradient(#f2e9d8 1px, transparent 1px),
+    linear-gradient(90deg, #f2e9d8 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.home-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 520px;
+  width: calc(100% - 48px);
+  padding: 32px 24px;
+}
+
+.home-brand {
+  text-align: center;
+  color: #f7efe4;
+}
+
+.home-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d8c9a6;
+  margin-bottom: 8px;
+}
+
+.home-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 6vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  color: #fff8f0;
+}
+
+.home-subtitle {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #d5cbb8;
+  max-width: 36ch;
+  margin: 0 auto;
+}
+
+.home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.home-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 252, 247, 0.94);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.home-btn:hover {
+  transform: translateY(-1px);
+  border-color: #1a2744;
+}
+
+.home-btn-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a2744;
+}
+
+.home-btn-desc {
+  font-size: 12px;
+  color: #6b5e52;
+}
+
+.home-btn-studio {
+  background: #1a2744;
+  border-color: #1a2744;
+}
+
+.home-btn-studio .home-btn-label {
+  color: #f7efe4;
+}
+
+.home-btn-studio .home-btn-desc {
+  color: #d8c9a6;
+}
+
+.home-guide {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  max-width: 100%;
+  background: rgba(255, 252, 247, 0.95);
+  border: 2px solid #f2e9d8;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.home-guide-avatar {
+  width: 64px;
+  height: 64px;
+}
+
+.guide-card {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  max-width: 360px;
+  z-index: 2;
+  background: rgba(255, 252, 247, 0.95);
+  border: 2px solid #1a2744;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.guide-card.compact {
+  position: static;
+  max-width: none;
+}
+
+.guide-avatar {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 2px solid #c45c26;
+  flex-shrink: 0;
+}
+
+.guide-bubble {
+  font-size: 13px;
+  line-height: 1.35;
+  color: #2c241c;
+}
+
+.inspect-preview {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: transparent;
+}
+
+.inspect-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.inspect-preview-header h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #fff8f0;
+}
+
+.inspect-tip {
+  margin: 0;
+  max-width: 52rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: rgba(255, 248, 240, 0.92);
+}
+
+.inspect-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.app.carpet-theme .inspect-actions .icon-btn {
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 10px;
+  color: #1a2744;
+  font-weight: 600;
+  padding: 8px 12px;
+}
+
+.inspect-canvas-wrap {
+  flex: 1;
+  min-height: 320px;
+  border-radius: 14px;
+  border: 2px solid rgba(242, 233, 216, 0.28);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.inspect-canvas-wrap .canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.saved-screen {
+  background: transparent;
+  color: #f7efe4;
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 28px 20px 32px;
+}
+
+.saved-screen h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  color: #fff8f0;
+  margin: 0;
+}
+
+.saved-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+
+.saved-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  padding: 10px;
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.saved-card:hover {
+  transform: translateY(-1px);
+  border-color: #f2e9d8;
+}
+
+.saved-thumb {
+  width: 100%;
+  aspect-ratio: 7 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #cbb89a;
+  display: block;
+}
+
+.saved-thumb-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 20px;
+}
+
+.saved-card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a2744;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.save-rug-btn,
+.export-png-btn {
+  font-weight: 600;
+}
+
+.save-rug-btn {
+  margin-left: auto;
+}
+
+.saved-blurb {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #d5cbb8;
+  max-width: 42ch;
+}
+
+.saved-empty {
+  margin: 20px 0;
+  padding: 16px;
+  border: 2px dashed rgba(242, 233, 216, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 252, 247, 0.1);
+  color: #d5cbb8;
+  font-size: 13px;
+}
+
+.saved-card-motif {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.app.carpet-theme .saved-screen > .icon-btn,
+.app.carpet-theme .about-screen > .icon-btn {
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 10px;
+  color: #1a2744;
+  font-weight: 600;
+  padding: 8px 14px;
+}
+
+.about-screen {
+  background: transparent;
+  color: #f7efe4;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 28px 20px 40px;
+}
+
+.about-screen h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  color: #fff8f0;
+  margin: 0 0 8px;
+}
+
+.about-block {
+  margin: 18px 0;
+}
+
+.about-block h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  color: #f2e9d8;
+  margin: 0 0 8px;
+}
+
+.about-block p,
+.about-list {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgba(255, 248, 240, 0.9);
+}
+
+.about-list {
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-list li::marker {
+  color: #d8c9a6;
+}
+
+.palette-row,
+.motif-row,
+.studio-toggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.palette-row input[type="color"] {
+  width: 36px;
+  height: 28px;
+  border: 1px solid #c8d0dc;
+  border-radius: 4px;
+  padding: 0;
+  background: #fff;
+  cursor: pointer;
+}
+
+.motif-btn {
+  font-size: 12px;
+}
+
+.studio-guide {
+  flex: 1 1 220px;
+  min-width: 200px;
+}
+
+/* ── Rug Studio mockup layout (preview left, controls right) ─────────────── */
+
+.rug-studio {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: transparent;
+  gap: 14px;
+  padding: 12px 14px 14px;
+}
+
+.rug-preview {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  gap: 10px;
+  position: relative;
+  background: rgba(255, 252, 247, 0.08);
+  border: 2px solid rgba(242, 233, 216, 0.22);
+  border-radius: 16px;
+}
+
+.preview-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1a2744;
+  background: rgba(255, 252, 247, 0.94);
+  border: 1px solid rgba(242, 233, 216, 0.45);
+  border-radius: 6px;
+  padding: 3px 8px;
+}
+
+.rug-canvas-wrap {
+  flex: 1;
+  min-height: 280px;
+  border-radius: 12px;
+  border: 2px solid rgba(242, 233, 216, 0.28);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Floor color comes from inline style (model.bg_color). */
+  background: #cbb89a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.floor-swatch {
+  max-width: 160px;
+}
+
+.rug-canvas-wrap .canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rug-playback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 10px 12px;
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 12px;
+}
+
+.rug-playback-bar .slider-row {
+  flex: 1 1 160px;
+}
+
+.rug-playback-bar .slider-label {
+  color: #4b5563;
+}
+
+.rug-side-panel {
+  width: min(340px, 36%);
+  flex-shrink: 0;
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}
+
+.rug-panel-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #1a2744;
+  font-weight: 700;
+  margin: 0;
+}
+
+.rug-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(226, 214, 200, 0.9);
+}
+
+.rug-section-compact {
+  gap: 3px;
+}
+
+.rug-section-compact .slider-row {
+  flex: none;
+  min-width: 0;
+  gap: 0;
+  margin: 0;
+}
+
+.rug-section-compact .slider-label {
+  font-size: 11px;
+  gap: 4px;
+  line-height: 1.2;
+}
+
+.rug-section-compact .slider-value {
+  font-size: 11px;
+}
+
+.rug-section-compact .slider-row input[type="range"] {
+  height: 16px;
+  margin: 0;
+}
+
+.rug-section-compact .border-row {
+  min-height: 0;
+  margin-top: 2px;
+}
+
+.rug-section-compact .border-toggle {
+  padding: 2px 10px 2px 2px;
+  font-size: 12px;
+  gap: 8px;
+}
+
+.rug-section-compact .border-toggle-knob {
+  width: 18px;
+  height: 18px;
+}
+
+.rug-section h2 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b5e52;
+  margin: 0 0 2px;
+}
+
+.motif-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.border-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d5dbe6;
+  background: #fff;
+  border-radius: 999px;
+  padding: 4px 8px 4px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #374151;
+  cursor: pointer;
+}
+
+.preset-chip:hover {
+  border-color: #1a2744;
+}
+
+.preset-chip.active {
+  border-color: #1a2744;
+  background: #eef2ff;
+  color: #1a2744;
+}
+
+.preset-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.preset-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.bg-grid {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed #eadfce;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.palette-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.palette-swatch input[type="color"] {
+  width: 100%;
+  height: 34px;
+  border: 1px solid #c8d0dc;
+  border-radius: 6px;
+  padding: 0;
+  background: #fff;
+  cursor: pointer;
+}
+
+.palette-name {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.palette-hex {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.border-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  border: 1px solid #c8d0dc;
+  background: #e5e7eb;
+  border-radius: 999px;
+  padding: 4px 12px 4px 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.border-toggle.on {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.border-toggle-knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.rug-side-panel .motif-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  border: 1px solid rgba(212, 196, 176, 0.9);
+  background: #fff;
+  color: #1a2744;
+}
+
+.rug-side-panel .motif-btn.toggle-on {
+  background: #1a2744;
+  color: #f7efe4;
+  border-color: #1a2744;
+}
+
+.rug-side-panel .guide-card.compact {
+  border-color: rgba(226, 214, 200, 0.95);
+  background: rgba(255, 248, 241, 0.9);
+  padding: 8px;
+  border-radius: 12px;
+}
+
+.rug-side-panel .guide-avatar {
+  width: 52px;
+  height: 52px;
+}
+
+.rug-side-panel .guide-bubble {
+  font-size: 12px;
+}
+
+.app.rug-mode .studio-shell {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+.app.carpet-theme .rug-playback-bar .icon-btn,
+.app.carpet-theme .rug-playback-bar .save-rug-btn,
+.app.carpet-theme .rug-playback-bar .export-png-btn {
+  border-radius: 8px;
+  border: 1px solid #d4c4b0;
+  background: #fff;
+  color: #1a2744;
+}
+
+.app.carpet-theme .home-screen {
+  background: transparent;
+}
+
+.app.carpet-theme .home-backdrop {
+  display: none;
+}
