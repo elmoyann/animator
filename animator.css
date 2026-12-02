@@ -780,14 +780,169 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   background: rgba(255, 252, 247, 0.94);
   border: 2px solid rgba(242, 233, 216, 0.35);
   border-radius: 14px;
-  cursor: pointer;
   text-align: left;
-  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
-.saved-card:hover {
-  transform: translateY(-1px);
-  border-color: #f2e9d8;
+.saved-thumb-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.saved-thumb-btn:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.saved-thumb-btn:not(:disabled):hover .saved-thumb {
+  outline: 2px solid #1a2744;
+  outline-offset: 1px;
+}
+
+.saved-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.saved-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.saved-card-rename {
+  flex-wrap: wrap;
+}
+
+.saved-rename-input {
+  flex: 1 1 80px;
+  min-width: 0;
+  border: 1px solid #c8d0dc;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #1a2744;
+  background: #fff;
+}
+
+.saved-rename-btn,
+.saved-rename-save,
+.saved-rename-cancel,
+.saved-delete-btn {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.saved-rename-btn,
+.saved-rename-save,
+.saved-rename-cancel {
+  border: 1px solid #c8d0dc;
+  background: #f7f8fb;
+  color: #1a2744;
+}
+
+.saved-rename-btn:hover,
+.saved-rename-save:hover,
+.saved-rename-cancel:hover {
+  background: #eef1f6;
+}
+
+.saved-delete-btn {
+  border: 1px solid #d4b4b0;
+  background: #fff5f4;
+  color: #8f2f2a;
+}
+
+.saved-delete-btn:hover {
+  background: #f8e4e1;
+}
+
+.saved-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.saved-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: rgba(12, 16, 28, 0.72);
+  cursor: pointer;
+}
+
+.saved-lightbox-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(520px, 92vw);
+  max-height: 90vh;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 252, 247, 0.98);
+  border: 2px solid rgba(242, 233, 216, 0.55);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+}
+
+.saved-lightbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.saved-lightbox-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a2744;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-lightbox-close {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 2px solid rgba(26, 39, 68, 0.2);
+  background: #fff;
+  color: #1a2744;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-lightbox-close:hover {
+  background: #f2e9d8;
+}
+
+.saved-lightbox-img {
+  width: 100%;
+  max-height: calc(90vh - 90px);
+  object-fit: contain;
+  border-radius: 10px;
+  background: #cbb89a;
+  display: block;
+  image-rendering: auto;
 }
 
 .saved-thumb {
@@ -1026,6 +1181,13 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
 }
 
+.rug-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .rug-panel-title {
   font-family: Georgia, "Times New Roman", serif;
   font-size: 20px;
@@ -1033,6 +1195,103 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   color: #1a2744;
   font-weight: 700;
   margin: 0;
+}
+
+.tutorial-start-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tutorial-focus {
+  position: relative;
+  border-radius: 12px;
+  outline: 2px solid #1a2744;
+  outline-offset: 3px;
+  background: rgba(255, 248, 240, 0.55);
+  box-shadow: 0 0 0 6px rgba(26, 39, 68, 0.12);
+  z-index: 2;
+}
+
+.rug-preview.tutorial-focus,
+.rug-playback-bar.tutorial-focus {
+  background: rgba(255, 252, 247, 0.2);
+}
+
+.tutorial-coach {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 2px solid #1a2744;
+  background: #1a2744;
+  color: #f7efe4;
+}
+
+.tutorial-coach-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutorial-step-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d8c9a6;
+}
+
+.tutorial-link-btn {
+  border: none;
+  background: transparent;
+  color: #d8c9a6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.tutorial-coach-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: #fff8f0;
+}
+
+.tutorial-coach-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(247, 239, 228, 0.92);
+}
+
+.tutorial-coach-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.tutorial-coach-actions .icon-btn {
+  background: rgba(255, 252, 247, 0.94);
+  border: 2px solid rgba(242, 233, 216, 0.35);
+  color: #1a2744;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.tutorial-coach-actions .icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.tutorial-next-btn {
+  margin-left: auto;
 }
 
 .rug-section {
